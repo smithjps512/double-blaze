@@ -88,6 +88,8 @@ export interface Ticket {
   seatCode: string;
   readyAt: number;
   pickedUpAt: number | null;
+  /** Set when the cook undoes a mis-tap. A voided ticket never counts. */
+  voidedAt: number | null;
 }
 
 export interface Settings {
@@ -132,6 +134,7 @@ export type EventType =
   | "seating_undone"
   | "food_ready"
   | "food_picked_up"
+  | "food_ready_undone"
   | "guests_left"
   | "table_ready"
   | "no_show"

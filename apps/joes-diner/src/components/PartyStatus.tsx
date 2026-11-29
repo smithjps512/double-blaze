@@ -37,7 +37,7 @@ export function PartyStatus({ token, isNew }: { token: string; isNew: boolean })
     <main className="mx-auto flex min-h-screen max-w-md flex-col items-center gap-5 p-6 text-center">
       <Logo className="h-28 w-auto" />
       {isNew && waiting && <p className="rounded-full bg-open-light px-4 py-1 font-bold text-open">You&apos;re on the list!</p>}
-      <h1 className="font-display text-3xl text-joe">
+      <h1 className="font-display font-black tracking-tight text-3xl text-joe">
         {data.name}, party of {data.size}
       </h1>
 

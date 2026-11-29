@@ -22,7 +22,7 @@ export default async function QrPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-xl flex-col items-center justify-center gap-6 bg-white p-10 text-center print:p-0">
       <Logo className="h-40 w-auto" />
-      <h1 className="font-display text-5xl text-joe">Get in line!</h1>
+      <h1 className="font-display font-black tracking-tight text-5xl text-joe">Get in line!</h1>
       <p className="text-2xl">Scan to check in from your phone and see the wait.</p>
       <div className="w-80" dangerouslySetInnerHTML={{ __html: svg }} aria-label={`QR code for ${url}`} role="img" />
       <ul className="space-y-1 text-xl">

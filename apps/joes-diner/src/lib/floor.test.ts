@@ -102,3 +102,26 @@ test("seat labels read naturally", () => {
   assert.equal(seatsLabel(["bar5", "bar3", "bar4"]), "Bar 3 to 5");
   assert.equal(seatsLabel(["105", "106"]), "Tables 105 and 106");
 });
+
+test("the cook can undo a mis-tapped food ready within a minute, and it never counts", () => {
+  const h = ready();
+  const id = h.run({ type: "check_in", name: "A", size: 2, choice: "table", source: "counter", allHere: true }).visitId!;
+  h.run({ type: "seat", visitId: id, seatCodes: ["101"] });
+  h.run({ type: "food_ready", seatCode: "101" });
+  const ticket = h.state.tickets[0];
+  const r = h.run({ type: "undo_food_ready", ticketId: ticket.id });
+  assert.equal(r.events[0].type, "food_ready_undone");
+  assert.equal(seatState(h.state, "101"), "seated");
+  assert.equal(h.state.visits[0].firstFoodReadyAt, null);
+  // Seating can be undone again, since no real food was fired.
+  h.run({ type: "undo_seat", visitId: id });
+});
+
+test("food ready cannot be undone after a minute", () => {
+  const h = ready();
+  const id = h.run({ type: "check_in", name: "A", size: 2, choice: "table", source: "counter", allHere: true }).visitId!;
+  h.run({ type: "seat", visitId: id, seatCodes: ["101"] });
+  h.run({ type: "food_ready", seatCode: "101" });
+  h.minutes(2);
+  assert.throws(() => h.run({ type: "undo_food_ready", ticketId: h.state.tickets[0].id }), /Too late/);
+});

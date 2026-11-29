@@ -3,7 +3,8 @@ import { isManager, managerCodeIsSet } from "@/lib/auth";
 import { getStore } from "@/lib/store";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Logo } from "@/components/Logo";
-import { addStaff, pairThisDevice, revoke, setActive, setCode, signIn, signOut } from "./actions";
+import { addStaff, chooseSound, pairThisDevice, removeSound, revoke, setActive, setCode, signIn, signOut } from "./actions";
+import { SoundStudio } from "@/components/SoundStudio";
 
 export const metadata: Metadata = { title: "Manager" };
 export const dynamic = "force-dynamic";
@@ -16,9 +17,10 @@ const ERRORS: Record<string, string> = {
   taken: "Someone already has that code. Pick another.",
   role: "Pick what this tablet is for.",
   seat: "Pick a table from 101 to 110.",
+  sound: "That sound is gone. Pick another.",
 };
 
-const OK: Record<string, string> = { staff: "Added.", code: "Code saved." };
+const OK: Record<string, string> = { staff: "Added.", code: "Code saved.", sound: "Bell sound set. The bell monitor picks it up within a few seconds." };
 
 export default async function ManagerPage({ searchParams }: { searchParams: Promise<{ e?: string; ok?: string }> }) {
   const { e, ok } = await searchParams;
@@ -40,7 +42,7 @@ export default async function ManagerPage({ searchParams }: { searchParams: Prom
     );
   }
 
-  const [staff, devices] = await Promise.all([store.listStaff(), store.listDevices()]);
+  const [staff, devices, sounds, choice] = await Promise.all([store.listStaff(), store.listDevices(), store.listSounds(), store.soundChoice()]);
   const tables = Array.from({ length: 10 }, (_, i) => String(101 + i));
 
   return (
@@ -105,8 +107,8 @@ export default async function ManagerPage({ searchParams }: { searchParams: Prom
               <option value="staff">Staff screen (behind the bar)</option>
               <option value="checkin">Check-in counter (front door)</option>
               <option value="table">A table</option>
-              <option value="kitchen">Kitchen (coming next)</option>
-              <option value="bell">Bell monitor (coming next)</option>
+              <option value="kitchen">Kitchen (at the pass)</option>
+              <option value="bell">Bell monitor (serving area)</option>
             </select>
             <select name="seat" className="field py-2 text-base" aria-label="Which table" defaultValue="">
               <option value="">Table (if a table)</option>
@@ -132,6 +134,59 @@ export default async function ManagerPage({ searchParams }: { searchParams: Prom
               </li>
             ))}
           </ul>
+        </section>
+
+        <section id="sounds" className="panel p-5">
+          <h2 className="text-xl font-black">Bell sounds</h2>
+          <p className="text-muted">
+            Record a voice, music, or a tone, or upload a sound file, then pick what plays on the bell monitor when food is up and when it
+            has waited too long. Keep it short: a few seconds works best in a busy diner.
+          </p>
+          <SoundStudio />
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            {(
+              [
+                ["ready", "When food is up"],
+                ["late", "When food has waited 2 minutes"],
+              ] as const
+            ).map(([kind, label]) => (
+              <form key={kind} action={chooseSound} className="rounded-2xl border border-line p-3">
+                <input type="hidden" name="kind" value={kind} />
+                <label className="label" htmlFor={`sound-${kind}`}>
+                  {label}
+                </label>
+                <div className="mt-1 flex gap-2">
+                  <select id={`sound-${kind}`} name="id" className="field py-2 text-base" defaultValue={choice[kind] ?? ""}>
+                    <option value="">Built-in {kind === "ready" ? "ding" : "late tone"}</option>
+                    {sounds.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button className="btn-small bg-ink text-white">Use</button>
+                </div>
+              </form>
+            ))}
+          </div>
+          {sounds.length > 0 && (
+            <ul className="mt-4 divide-y divide-line">
+              {sounds.map((s) => (
+                <li key={s.id} className="flex flex-wrap items-center gap-3 py-2">
+                  <span className="flex-1 font-bold">
+                    {s.name}
+                    {choice.ready === s.id && <span className="ml-2 rounded bg-food-light px-1.5 text-xs">food up</span>}
+                    {choice.late === s.id && <span className="ml-2 rounded bg-joe-light px-1.5 text-xs">waited too long</span>}
+                  </span>
+                  <audio src={`/api/sounds/${s.id}`} controls preload="none" className="h-9" />
+                  <form action={removeSound}>
+                    <input type="hidden" name="id" value={s.id} />
+                    <button className="btn-small bg-white">Delete</button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="panel p-5">

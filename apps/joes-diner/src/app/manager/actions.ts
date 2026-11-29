@@ -81,3 +81,21 @@ export async function revoke(form: FormData) {
   revalidatePath("/manager");
   redirect("/manager");
 }
+
+export async function chooseSound(form: FormData) {
+  await guard();
+  const kind = String(form.get("kind") ?? "");
+  const id = String(form.get("id") ?? "") || null;
+  if (kind !== "ready" && kind !== "late") redirect("/manager");
+  if (id && !(await getStore().listSounds()).some((s) => s.id === id)) redirect("/manager?e=sound");
+  await getStore().setSoundChoice(kind, id);
+  revalidatePath("/manager");
+  redirect("/manager?ok=sound#sounds");
+}
+
+export async function removeSound(form: FormData) {
+  await guard();
+  await getStore().deleteSound(String(form.get("id") ?? ""));
+  revalidatePath("/manager");
+  redirect("/manager#sounds");
+}

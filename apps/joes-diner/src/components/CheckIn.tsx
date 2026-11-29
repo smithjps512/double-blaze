@@ -104,7 +104,7 @@ export function CheckIn({ mode }: { mode: "counter" | "phone" }) {
         <div className={`flex flex-1 ${mode === "counter" ? "gap-6 p-8" : "flex-col gap-5 p-5"}`}>
           <div className="flex flex-1 flex-col items-center justify-center text-center">
             <Logo className={mode === "counter" ? "h-56 w-auto" : "h-40 w-auto"} />
-            <h1 className="mt-4 font-display text-4xl text-joe">Welcome to Joe&apos;s!</h1>
+            <h1 className="mt-4 font-display font-black tracking-tight text-4xl text-joe">Welcome to Joe&apos;s!</h1>
             <div className="mt-5 grid w-full max-w-md grid-cols-2 gap-3">
               <WaitCard label="Table" minutes={two.table} />
               <WaitCard label="Bar" minutes={two.bar} />
@@ -220,7 +220,7 @@ export function CheckIn({ mode }: { mode: "counter" | "phone" }) {
       {step === "done" && done && (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 p-8 text-center">
           <Logo className="h-32 w-auto" />
-          <h1 className="font-display text-4xl text-joe">You&apos;re on the list, {done.name}!</h1>
+          <h1 className="font-display font-black tracking-tight text-4xl text-joe">You&apos;re on the list, {done.name}!</h1>
           <p className="text-3xl font-black">{describeWait(done.minutes)}</p>
           <Rules hold={data.holdSeconds} allHere={allHere} />
           <button className="btn-dark mt-4 h-16 w-full max-w-sm text-2xl" onClick={reset}>

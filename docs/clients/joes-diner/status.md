@@ -32,10 +32,29 @@ seating a party, marking a table ready with a code, counter check-in, phone
 check-in to the status page, and the staff screen picking up both new
 parties.
 
+## Step 3, kitchen and bell (built 2026-11-29)
+
+| Piece | Where |
+| :---- | :---- |
+| Kitchen tablet: 19 big tiles, tap a table when food is up, tap again when picked up, undo a mis-tap for a minute, coming-up counts (guests seated in the last 15 and 30 minutes, guests waiting) | `/kitchen` |
+| Bell monitor: food that is up, oldest first, with server, party, and a running timer; a ding on new food, a different tone once per plate at 2 minutes; tiles turn red when late | `/bell` |
+| Bell sounds: the manager records (microphone) or uploads a sound, plays it back, and picks one for food up and one for waited too long; the built-in dings stay as defaults | `/manager`, Bell sounds |
+| Instant updates: after every change the server sends a Supabase Realtime "something changed" nudge (no data), and screens fetch at once; polling stays as the fallback | `src/lib/nudge.ts`, `usePoll.ts` |
+| Database: `0061_joes_diner_ticket_undo` (voided mark on tickets), `0062_joes_diner_sounds` (sounds table, sound choice, private `joes-sounds` bucket) | `supabase/migrations/` |
+
+Checked: 38 tests pass, `next build`, and a browser click-through of saving a
+sound and choosing it, firing food at the kitchen, undoing and firing again,
+the bell showing it, and pickup clearing it.
+
+**Not yet applied to the database** (the Supabase connector lost access to
+the Double Blaze project): `0061` and `0062`. Until they are, do not promote
+this build to production: the kitchen and bell screens need them.
+
+The bell monitor needs one tap after it starts (browsers only allow sound
+after a tap). A kiosk browser can be set to allow sound without one.
+
 ## Not yet
 
-- **Step 3, kitchen and bell:** kitchen tablet, bell monitor, chimes, the
-  coming-up view, and Supabase Realtime nudges so the bell is under a second.
 - **Step 4, table tablets:** welcome by name, menu, guests left (pilot),
   ready with code at the table.
 - **Step 5, texts:** Twilio (Double Blaze account, Joe's subaccount),

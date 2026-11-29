@@ -39,6 +39,7 @@ export type Action =
   | { type: "undo_seat"; visitId: string }
   | { type: "food_ready"; seatCode: string }
   | { type: "food_picked_up"; ticketId: string }
+  | { type: "undo_food_ready"; ticketId: string }
   | { type: "guests_left"; seatCode: string }
   | { type: "table_ready"; seatCode: string; staffId: string }
   | { type: "no_show"; visitId: string }
@@ -61,6 +62,8 @@ export interface Result {
 export class FloorError extends Error {}
 
 const MAX_PARTY = 30;
+/** How long the cook has to undo a "food ready" tap. */
+export const UNDO_WINDOW_MS = 60_000;
 
 export function apply(prev: FloorState, action: Action, ctx: Context): Result {
   const state: FloorState = structuredClone(prev);
@@ -248,7 +251,7 @@ export function apply(prev: FloorState, action: Action, ctx: Context): Result {
     case "undo_seat": {
       const v = visit(action.visitId);
       if (v.status !== "seated") throw new FloorError(`${v.name} is not seated.`);
-      if (state.tickets.some((t) => t.visitId === v.id)) throw new FloorError("Food has already been fired for this party.");
+      if (state.tickets.some((t) => t.visitId === v.id && t.voidedAt === null)) throw new FloorError("Food has already been fired for this party.");
       const s = state.servers.find((x) => x.staffId === v.serverId);
       if (s) s.actual = Math.max(0, s.actual - v.size);
       const seats = v.seatCodes;
@@ -264,7 +267,7 @@ export function apply(prev: FloorState, action: Action, ctx: Context): Result {
     case "food_ready": {
       const v = visitAtSeat(state, action.seatCode);
       if (!v || v.status !== "seated") throw new FloorError(`Nobody is seated at ${label(action.seatCode)}.`);
-      const ticket = { id: ctx.newId(), visitId: v.id, seatCode: action.seatCode, readyAt: now, pickedUpAt: null };
+      const ticket = { id: ctx.newId(), visitId: v.id, seatCode: action.seatCode, readyAt: now, pickedUpAt: null, voidedAt: null };
       state.tickets.push(ticket);
       if (v.firstFoodReadyAt === null) v.firstFoodReadyAt = now;
       visitId = v.id;
@@ -278,6 +281,24 @@ export function apply(prev: FloorState, action: Action, ctx: Context): Result {
       t.pickedUpAt = now;
       visitId = t.visitId;
       emit({ type: "food_picked_up", visitId: t.visitId, seatCodes: [t.seatCode], data: { ticketId: t.id } });
+      break;
+    }
+    case "undo_food_ready": {
+      // A mis-tap at the pass. Only a ticket that is still up, and only
+      // shortly after the tap, so real timing data is not rewritten later.
+      const t = state.tickets.find((x) => x.id === action.ticketId);
+      if (!t || t.voidedAt !== null) throw new FloorError("That ticket is gone.");
+      if (t.pickedUpAt !== null) throw new FloorError("That food was already picked up.");
+      if (now - t.readyAt > UNDO_WINDOW_MS) throw new FloorError("Too late to undo. Tap the table to clear it.");
+      t.voidedAt = now;
+      t.pickedUpAt = now;
+      const v = findVisit(state, t.visitId);
+      if (v) {
+        const live = state.tickets.filter((x) => x.visitId === v.id && x.voidedAt === null).map((x) => x.readyAt);
+        v.firstFoodReadyAt = live.length ? Math.min(...live) : null;
+      }
+      visitId = t.visitId;
+      emit({ type: "food_ready_undone", visitId: t.visitId, seatCodes: [t.seatCode], data: { ticketId: t.id } });
       break;
     }
     case "guests_left": {

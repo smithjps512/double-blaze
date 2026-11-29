@@ -20,6 +20,8 @@ export default async function Home() {
     { href: "/staff", title: "Staff screen", note: "Behind the bar. Waitlist, floor, rotation." },
     { href: "/checkin", title: "Check-in counter", note: "The tablet at the front door." },
     { href: "/join", title: "Check in by phone", note: "Where the QR code at the door goes." },
+    { href: "/kitchen", title: "Kitchen", note: "At the pass. Tap a table when food is up." },
+    { href: "/bell", title: "Bell monitor", note: "Serving area. Chimes and shows food that is up." },
     { href: "/qr", title: "QR code sign", note: "Print it for the door and the counter." },
     { href: "/manager", title: "Manager", note: "Staff, codes, and pairing tablets." },
   ];
@@ -28,7 +30,7 @@ export default async function Home() {
       <DemoBanner />
       <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center gap-6 p-8">
         <Logo className="h-40 w-auto" />
-        <h1 className="font-display text-4xl text-joe">Welcome to Joe&apos;s</h1>
+        <h1 className="font-display font-black tracking-tight text-4xl text-joe">Welcome to Joe&apos;s</h1>
         {store.demo ? (
           <ul className="grid w-full gap-3 sm:grid-cols-2">
             {screens.map((s) => (

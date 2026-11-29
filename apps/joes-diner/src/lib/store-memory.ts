@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { emptyFloor } from "./defaults";
 import { ConflictError } from "./errors";
 import { apply, type Action } from "./floor";
-import type { Device, DeviceRole, Store } from "./store";
+import type { Device, DeviceRole, Sound, SoundChoice, Store } from "./store";
 import { codeHash, hash, newToken } from "./tokens";
 import type { FloorState, Staff } from "./types";
 
@@ -14,6 +14,8 @@ import type { FloorState, Staff } from "./types";
  */
 
 interface Memory {
+  sounds: (Sound & { bytes: Uint8Array })[];
+  choice: SoundChoice;
   floors: Map<string, FloorState>;
   staff: (Staff & { codeHash: string | null })[];
   devices: (Device & { tokenHash: string; lastSeenAt: string | null; revoked: boolean })[];
@@ -29,7 +31,7 @@ function memory(): Memory {
       { id: "demo-rita", name: "Rita (sample)", role: "server" as const, active: true, code: "3333" },
       { id: "demo-sam", name: "Sam (sample)", role: "server" as const, active: true, code: "4444" },
     ].map(({ code, ...s }) => ({ ...s, codeHash: codeHash(s.id, code) }));
-    g.__joesMemory = { floors: new Map(), staff, devices: [] };
+    g.__joesMemory = { floors: new Map(), staff, devices: [], sounds: [], choice: { ready: null, late: null } };
   }
   return g.__joesMemory;
 }
@@ -144,6 +146,30 @@ export function memoryStore(): Store {
     async revokeDevice(id) {
       const d = m.devices.find((x) => x.id === id);
       if (d) d.revoked = true;
+    },
+    async listSounds() {
+      return m.sounds.map(({ bytes: _b, ...s }) => s);
+    },
+    async addSound(input) {
+      const s = { id: randomUUID(), name: input.name, mime: input.mime, size: input.bytes.byteLength, createdAt: new Date().toISOString(), bytes: input.bytes };
+      m.sounds.push(s);
+      const { bytes: _b, ...meta } = s;
+      return meta;
+    },
+    async getSoundFile(id) {
+      const s = m.sounds.find((x) => x.id === id);
+      return s ? { mime: s.mime, bytes: s.bytes } : null;
+    },
+    async deleteSound(id) {
+      m.sounds = m.sounds.filter((x) => x.id !== id);
+      if (m.choice.ready === id) m.choice.ready = null;
+      if (m.choice.late === id) m.choice.late = null;
+    },
+    async soundChoice() {
+      return { ...m.choice };
+    },
+    async setSoundChoice(kind, id) {
+      m.choice[kind] = id;
     },
   };
 }

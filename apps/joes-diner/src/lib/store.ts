@@ -2,6 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { newToken } from "./tokens";
 import { ConflictError } from "./errors";
+import { nudge } from "./nudge";
 import { businessDate } from "./defaults";
 import { apply, FloorError, type Action, type Result } from "./floor";
 import { memoryStore } from "./store-memory";
@@ -41,6 +42,27 @@ export interface Store {
   pairDevice(input: { label: string; role: DeviceRole; seatCode: string | null }): Promise<{ device: Device; token: string }>;
   listDevices(): Promise<(Device & { lastSeenAt: string | null })[]>;
   revokeDevice(id: string): Promise<void>;
+  /** Bell sounds the manager recorded or uploaded. */
+  listSounds(): Promise<Sound[]>;
+  addSound(input: { name: string; mime: string; bytes: Uint8Array }): Promise<Sound>;
+  getSoundFile(id: string): Promise<{ mime: string; bytes: Uint8Array } | null>;
+  deleteSound(id: string): Promise<void>;
+  /** Which sound plays for food up and for food that waited too long (null: the built-in ding). */
+  soundChoice(): Promise<SoundChoice>;
+  setSoundChoice(kind: keyof SoundChoice, id: string | null): Promise<void>;
+}
+
+export interface Sound {
+  id: string;
+  name: string;
+  mime: string;
+  size: number;
+  createdAt: string;
+}
+
+export interface SoundChoice {
+  ready: string | null;
+  late: string | null;
 }
 
 export { ConflictError } from "./errors";
@@ -73,6 +95,7 @@ export async function run(action: Action, deviceId?: string): Promise<{ state: F
     });
     try {
       await store.commit(prev, result);
+      if (!store.demo) await nudge(result.state.version);
       return { state: result.state, visitId: result.visitId };
     } catch (e) {
       if (e instanceof ConflictError) continue;
