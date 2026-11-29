@@ -11,7 +11,7 @@ import type { FloorState, Staff, Visit } from "./types";
 
 /**
  * Where the floor lives. With Supabase configured, the shared database (see
- * supabase/migrations/0058_joes_diner.sql). Without it, an in-memory demo
+ * supabase/migrations/0059_joes_diner.sql). Without it, an in-memory demo
  * floor with invented sample data, so the app can be clicked through locally
  * and shown to Joe's before anything is set up.
  */

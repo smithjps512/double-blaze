@@ -16,7 +16,7 @@ No em dashes anywhere in this document or any copy it generates.
 | Rules: rotation (clipboard rule), seating suggestions, bar seats side by side, wait estimates | `src/lib/rotation.ts`, `seating.ts`, `bar.ts`, `wait.ts` |
 | Every floor change and its events | `src/lib/floor.ts` |
 | 35 unit tests, including a replayed shift with a mid-shift join, a pause, an override, and an undo | `src/lib/*.test.ts` |
-| Database: `jd_` tables, RLS on with no policies (server only), append-only events, `jd_commit` | `supabase/migrations/0058_joes_diner.sql` |
+| Database: `jd_` tables, RLS on with no policies (server only), append-only events, `jd_commit` | `supabase/migrations/0059_joes_diner.sql` |
 | Staff screen: waitlist, 19 seats, rotation, seat in two taps, call and hold timer, skip, all here, no show, add a walk-in, guests left, table ready with code, undo, open and close the day | `/staff` |
 | Counter check-in: waits before check-in, party size, table or bar with both waits, whole-party question, name, rules before and after, waiting list and "Now seating", resets itself | `/checkin` |
 | Phone check-in from the QR code, then a private status page that updates itself, with "everyone is here now" and "leave the list" | `/join`, `/p/<link>` |
@@ -40,15 +40,16 @@ parties.
 | Bell monitor: food that is up, oldest first, with server, party, and a running timer; a ding on new food, a different tone once per plate at 2 minutes; tiles turn red when late | `/bell` |
 | Bell sounds: the manager records (microphone) or uploads a sound, plays it back, and picks one for food up and one for waited too long; the built-in dings stay as defaults | `/manager`, Bell sounds |
 | Instant updates: after every change the server sends a Supabase Realtime "something changed" nudge (no data), and screens fetch at once; polling stays as the fallback | `src/lib/nudge.ts`, `usePoll.ts` |
-| Database: `0061_joes_diner_ticket_undo` (voided mark on tickets), `0062_joes_diner_sounds` (sounds table, sound choice, private `joes-sounds` bucket) | `supabase/migrations/` |
+| Database: `0062_joes_diner_ticket_undo` (voided mark on tickets), `0063_joes_diner_sounds` (sounds table, sound choice, private `joes-sounds` bucket) | `supabase/migrations/` |
 
 Checked: 38 tests pass, `next build`, and a browser click-through of saving a
 sound and choosing it, firing food at the kitchen, undoing and firing again,
 the bell showing it, and pickup clearing it.
 
-**Not yet applied to the database** (the Supabase connector lost access to
-the Double Blaze project): `0061` and `0062`. Until they are, do not promote
-this build to production: the kitchen and bell screens need them.
+Applied 2026-11-29 (run by hand in the SQL editor, then checked): the
+voided mark saves through `jd_commit`, the sounds table is server only, the
+`joes-sounds` bucket is private (audio only, 2 MB), and deleting a sound
+resets its choice to the built-in ding. Production redeployed with step 3.
 
 The bell monitor needs one tap after it starts (browsers only allow sound
 after a tap). A kiosk browser can be set to allow sound without one.
@@ -79,8 +80,9 @@ after a tap). A kiosk browser can be set to allow sound without one.
 
 ## To go live (needs a person)
 
-1. ~~Apply the database migrations.~~ Done 2026-11-26: `0058_joes_diner` and
-   `0059_joes_diner_search_path` are on the Double Blaze project. Checked: 19
+1. ~~Apply the database migrations.~~ Done 2026-11-26: `0059_joes_diner` and
+   `0060_joes_diner_search_path` (applied under their first names, `0058_` and
+   `0059_`, before `0058_bms_baseball` from main took that number) are on the Double Blaze project. Checked: 19
    seats (105 and 110 seat 7), RLS on all 10 `jd_` tables with no policies,
    `jd_commit` callable by the service role only, a rolled-back test commit
    saved rows and events, rejected a stale write, and the event log refused
