@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { adminConfigured, isAdmin } from "@/lib/admin-auth";
 import { GRADES, POSITIONS, playedWhereLabel, positionShort, yearsLabel } from "@/lib/signup";
 import { applyFilters, summarize, type SignupRow } from "@/lib/summary";
 import { getServiceClient, TABLE } from "@/lib/supabase";
-import { deleteSignup, logout } from "./actions";
-import { DeleteButton, LoginForm } from "./AdminWidgets";
+import { AdminFrame } from "./AdminFrame";
+import { deleteSignup } from "./actions";
+import { DeleteButton } from "./AdminWidgets";
 
 export const metadata: Metadata = { title: "Coaches" };
 export const dynamic = "force-dynamic";
@@ -13,28 +13,14 @@ export const dynamic = "force-dynamic";
 type Search = Promise<{ grade?: string; position?: string }>;
 
 export default async function AdminPage({ searchParams }: { searchParams: Search }) {
-  if (!adminConfigured()) {
-    return (
-      <Shell>
-        <h1 className="font-display text-3xl font-extrabold text-bms-deep">Coach page</h1>
-        <p className="mt-3 text-muted">
-          The coach page is not switched on yet. Set <code>ADMIN_PASSWORD</code> (8 characters or more) in Vercel and
-          redeploy.
-        </p>
-      </Shell>
-    );
-  }
+  return (
+    <AdminFrame current="signups">
+      <SignupsBody searchParams={searchParams} />
+    </AdminFrame>
+  );
+}
 
-  if (!(await isAdmin())) {
-    return (
-      <Shell narrow>
-        <h1 className="font-display text-3xl font-extrabold text-bms-deep">Coaches only ⚾</h1>
-        <p className="mt-2 text-muted">Enter the coach password to see who signed up.</p>
-        <LoginForm />
-      </Shell>
-    );
-  }
-
+async function SignupsBody({ searchParams }: { searchParams: Search }) {
   const db = getServiceClient();
   let rows: SignupRow[] = [];
   let loadError: string | null = null;
@@ -56,19 +42,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
   const exportHref = `/admin/export${query.size ? `?${query}` : ""}`;
 
   return (
-    <Shell>
+    <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="font-display text-3xl font-extrabold text-bms-deep">Tryout sign ups</h1>
-        <div className="flex gap-2">
-          <Link href="/" className="focus-ring rounded-full border-2 border-bms/30 px-4 py-2 text-sm font-semibold">
-            View sign up page
-          </Link>
-          <form action={logout}>
-            <button className="focus-ring rounded-full border-2 border-bms/30 px-4 py-2 text-sm font-semibold">
-              Sign out
-            </button>
-          </form>
-        </div>
+        <Link href="/" className="focus-ring rounded-full border-2 border-bms/30 px-4 py-2 text-sm font-semibold">
+          View sign up page
+        </Link>
       </div>
 
       {loadError && (
@@ -192,12 +171,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Search
       <p className="mt-3 text-sm text-muted">
         Anyone with the link can sign up, so delete duplicates or joke entries here.
       </p>
-    </Shell>
+    </>
   );
-}
-
-function Shell({ children, narrow }: { children: React.ReactNode; narrow?: boolean }) {
-  return <main className={`mx-auto px-4 py-10 ${narrow ? "max-w-md" : "max-w-6xl"}`}>{children}</main>;
 }
 
 function Stat({ label, value, strong }: { label: string; value: number; strong?: boolean }) {

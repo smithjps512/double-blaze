@@ -444,6 +444,26 @@
           "You have written 6 user stories."
         ]
       }
+    },
+    "bms-baseball": {
+      "productName": "BMS Baseball Team Site",
+      "teamName": "BMS Baseball",
+      "plan": "# BMS Baseball Team Site\n\nTeam: BMS Baseball\n\nProduct name: BMS Baseball Team Site\n\nThe features below are your team's list, in your own words. Two of them are\nalready built (look for \"Already built\"), so your stories for those are done\nand you can see them working on the real site. The other six are yours to\nplan, design, and build. Write the Purpose, Users, and Product description\nyourselves: replace the instructions under each heading with your own writing.\n\n## Purpose\n\nWhy should this site exist? One or two sentences. Name a person who has a\nproblem, and say what changes for them when this site exists.\n\n## Who are the users\n\nList every kind of person who will use the site, with a sentence about what\neach one wants. Think about players, but also the people who are not players.\n\n**Baseball player:** what they want and why they would open this.\n\n**Coach:** what they want and why they would open this.\n\n**Parent or family:** what they want and why they would open this.\n\n## Product description\n\nDescribe the site to somebody who has never heard of it, in two to four\nsentences.\n\n## Features\n\n**Hitting stats:** You can track your hitting stats for in the game. Already\nbuilt: the coach enters each game's box score, and every player sees their own\nstats, the team's stats, and team leaders.\n\n**Player list and positions:** List of all the player names, and all the\npositions they can play, or the positions they are willing to play. Already\nbuilt: the roster on the team page.\n\n**Player of the week:** Player of the week for each week.\n\n**Home page:** Team logo, team picture, and the school name all on the home\npage.\n\n**Schedule:** A list of our schedule for the year for our games and the times\nof them.\n\n**What to bring:** What you need to bring to the practices and the games.\n\n**Practice information:** All the practice information and what we do each\npractice.\n\n**Team rules and baseball tips:** The team rules and baseball tips.\n",
+      "stories": "# User stories for BMS Baseball Team Site\n\nTeam: BMS Baseball\n\nThe first two features are already built, so their stories are written here\nas examples of what a finished story looks like. Every line below was checked\nagainst the real site. Write your own stories for the other six features the\nsame way: a sentence with a \"so that\", then Given, When, Then.\n\n## Hitting stats\n\nAs a baseball player, I want to see my hitting stats after every game, so that I can see if I am getting better.\n\n  Given my coach entered the box score for a game\n  When I open my page on the team site\n  Then I see my batting average, hits, RBIs, and runs, and a line for every game\n\nAs a coach, I want to enter the box score from my phone right after the game, so that the stats are ready before the kids get home.\n\n  Given the game is on the schedule\n  When I tap a player and press plus or minus for each stat\n  Then the box score saves and the team page updates\n\nAs a baseball player, I want to see the team leaders, so that I know who to cheer for and what to aim for.\n\n  Given at least one game has stats\n  When I open the team page\n  Then I see the top three in batting average, on-base percentage, hits, RBIs, runs, and stolen bases\n\n## Player list and positions\n\nAs a coach, I want to see every player and the positions they can play or will try, so that I can fill out a lineup.\n\n  Given the players are on the roster\n  When I open the team page\n  Then I see each player's number, name, grade, the positions they play, and the positions they are willing to try\n",
+      "gaps": {
+        "stage": "cards",
+        "next": "You have stories but no build cards.",
+        "list": [
+          "blocking: 6 of your 8 features have no user story, so their screens are empty: Player of the week, Home page, Schedule, What to bring, Practice information, Team rules and baseball tips. Pick the three that matter most and write stories for those. (Features)",
+          "soon: You named \"Parent or family\" as users but wrote no stories for them. (Who this is for)",
+          "blocking: You have stories but no build cards. (Build cards) Fix: Sit down with your teacher and turn each story into a card: the story, the boxes that have to be ticked, and where to build it."
+        ],
+        "done": [
+          "Every story has acceptance criteria, which is why this prototype is clickable.",
+          "Your plan lists 8 features.",
+          "You have written 4 user stories."
+        ]
+      }
     }
   }
 }

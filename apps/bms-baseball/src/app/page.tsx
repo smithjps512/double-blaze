@@ -69,6 +69,12 @@ export default function Home() {
             promise to play, and you can still change your mind.
           </p>
           <p className="mt-2">Questions? Ask a coach or the front office at Blacksburg Middle School.</p>
+          <p className="mt-2">
+            On the team?{" "}
+            <a href="/team" className="font-semibold text-bms underline">
+              Go to the team page
+            </a>
+          </p>
         </div>
       </footer>
     </>
