@@ -52,3 +52,49 @@ export async function signIn(): Promise<void> {
 export async function signOut(): Promise<void> {
   (await cookies()).delete(COOKIE);
 }
+
+/**
+ * The team pages (roster, stats) are behind a shared team code (TEAM_CODE)
+ * that coaches give to players and families. Not case sensitive, because
+ * kids type it on phones. A signed-in coach can always see the team pages.
+ */
+
+export const TEAM_COOKIE = "bmsb_team";
+const TEAM_MAX_AGE = 60 * 60 * 24 * 180; // the whole season
+
+function teamCode(): string {
+  return (process.env.TEAM_CODE ?? "").trim().toLowerCase();
+}
+
+export function teamConfigured(): boolean {
+  return teamCode().length >= 4;
+}
+
+function teamToken(): string {
+  return createHmac("sha256", teamCode()).update("bmsb-team-v1").digest("hex");
+}
+
+export function teamCodeMatches(attempt: string): boolean {
+  return teamConfigured() && safeEqual(attempt.trim().toLowerCase(), teamCode());
+}
+
+export async function isTeamMember(): Promise<boolean> {
+  if (await isAdmin()) return true;
+  if (!teamConfigured()) return false;
+  const value = (await cookies()).get(TEAM_COOKIE)?.value ?? "";
+  return value !== "" && safeEqual(value, teamToken());
+}
+
+export async function teamSignIn(): Promise<void> {
+  (await cookies()).set(TEAM_COOKIE, teamToken(), {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    path: "/",
+    maxAge: TEAM_MAX_AGE,
+  });
+}
+
+export async function teamSignOut(): Promise<void> {
+  (await cookies()).delete(TEAM_COOKIE);
+}

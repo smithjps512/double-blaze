@@ -46,3 +46,25 @@ export function DeleteButton({ name }: { name: string }) {
     </button>
   );
 }
+
+/** Submit button that asks first, with your own question and label. */
+export function ConfirmButton({
+  question,
+  children,
+  className = "rounded-lg px-2 py-1 text-xs font-semibold text-stitch hover:bg-stitch/10",
+}: {
+  question: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <button
+      onClick={(e) => {
+        if (!window.confirm(question)) e.preventDefault();
+      }}
+      className={className}
+    >
+      {children}
+    </button>
+  );
+}

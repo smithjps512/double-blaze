@@ -26,6 +26,34 @@
     "next": "1 of your stories is written for a generic \"user\" rather than the people your plan names: People who like to rearrange things, People who are into decorating, People who have recently moved. Naming the real person changes what the screen has to do."
   },
   {
+    "slug": "bms-baseball",
+    "productName": "BMS Baseball Team Site",
+    "teamName": "BMS Baseball",
+    "purpose": "Why should this site exist? One or two sentences. Name a person who has a problem, and say what changes for them when this site exists.",
+    "features": [
+      "Hitting stats",
+      "Player list and positions",
+      "Player of the week",
+      "Home page",
+      "Schedule",
+      "What to bring",
+      "Practice information",
+      "Team rules and baseball tips"
+    ],
+    "href": "/prototypes/bms-baseball/index.html",
+    "stats": {
+      "features": 8,
+      "stories": 4,
+      "scenarios": 4,
+      "screens": 11
+    },
+    "gaps": 1,
+    "testPlanHref": "/prototypes/bms-baseball/test-plan.html",
+    "gapHref": "/prototypes/bms-baseball/gaps.html",
+    "stage": "cards",
+    "next": "You have stories but no build cards."
+  },
+  {
     "slug": "period-2-bruins",
     "productName": "Bruins",
     "teamName": "Bruins",
