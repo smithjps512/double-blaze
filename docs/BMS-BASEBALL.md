@@ -1,9 +1,15 @@
 # BMS Baseball: tryout sign up
 
 A friendly, no-login sign up page for Blacksburg Middle School baseball
-tryouts (grades 6 to 8). Lives in `apps/bms-baseball`. Served from a plain
-Vercel address (for example `bms-baseball.vercel.app`) so no Double Blaze
-branding shows in the URL.
+tryouts (grades 6 to 8). Lives in `apps/bms-baseball`.
+
+**Address:** `https://bmsbaseball.doubleblaze.solutions` (on the flyer and its
+QR code). This is temporary, until the team has its own domain. The plan was a
+plain `bms-baseball.vercel.app` address, but school web filters block
+`*.vercel.app`, while students already reach `doubleblaze.solutions`. The
+`vercel.app` address still works. When the real domain arrives: add it to the
+Vercel project, regenerate the flyer (`docs/bms-baseball-flyer.html`), and
+optionally make the old address redirect.
 
 | Route | Who | What |
 |---|---|---|
@@ -33,8 +39,9 @@ they played, team names, and anything else for the coach.
 1. **Database:** apply `supabase/migrations/0058_bms_baseball.sql` to the
    shared Supabase project.
 2. **Vercel:** new project `bms-baseball`, same Git repo, Root Directory
-   `apps/bms-baseball`. Its default address becomes
-   `https://bms-baseball.vercel.app` (or a close variant if taken).
+   `apps/bms-baseball`. Domains: `bmsbaseball.doubleblaze.solutions` (a
+   specific subdomain wins over the `*.doubleblaze.solutions` wildcard on the
+   sites project) and the default `bms-baseball.vercel.app`.
    Environment variables:
 
 | Variable | Value |
